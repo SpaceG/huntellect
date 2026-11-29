@@ -56,7 +56,7 @@ async function loadLogs() {
     const saved = recallLogin();
     if (!saved) return { ok: false, reason: 'auth' };
     const attempt = await site.login(saved.email, saved.password);
-    if (!attempt.ok) return { ok: false, reason: 'auth', error: attempt.error };
+    if (!attempt.ok) return { ok: false, reason: 'auth', errorKey: attempt.errorKey, minutes: attempt.minutes, status: attempt.status };
     answer = await site.editorConfig();
   }
   if (!answer.ok) return answer;
@@ -160,6 +160,8 @@ app.whenReady().then(() => {
   ipcMain.handle('open:external', (event, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 
   ipcMain.handle('logs:mutate', (event, { mutateUrl, action }) => mutateLog(mutateUrl, action));
+
+  ipcMain.handle('app:locale', (event, lang) => { site.setLocale(lang); });
 
   ipcMain.handle('auth:forget', () => {
     try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }

@@ -10,20 +10,24 @@
   <aside style="width:252px;flex:none;padding:52px 18px 22px 22px;box-sizing:border-box;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--rail);-webkit-app-region:drag">
     <span style="font-size:27px;font-weight:850;letter-spacing:-1px;line-height:1;padding:0 12px 28px">huntellect</span>
     <div style="-webkit-app-region:no-drag;display:flex;flex-direction:column;flex:1;min-height:0">
-      <p class="eb" style="margin:0 12px 10px">Build-Logs</p>
-      <a class="side is-current" href="#" data-filter="all" data-view="logs">Alle<span id="count-all" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
-      <a class="side" href="#" data-filter="draft" data-view="logs">Entwürfe<span id="count-drafts" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
-      <a class="side" href="#" data-filter="published" data-view="logs">Veröffentlicht<span id="count-published" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
-      <p class="eb" style="margin:24px 12px 10px">Tools</p>
-      <a class="side" href="#" data-view="tools">Alle Tools<span id="count-tools" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
-      <a class="side" href="#" data-view="stack">Mein Stack</a>
-      <a class="side" href="#" data-view="submit">Tool eintragen</a>
+      <p class="eb" data-i18n="nav_buildlogs" style="margin:0 12px 10px">Build-Logs</p>
+      <a class="side is-current" href="#" data-filter="all" data-view="logs"><span data-i18n="nav_all">Alle</span><span id="count-all" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
+      <a class="side" href="#" data-filter="draft" data-view="logs"><span data-i18n="nav_drafts">Entwürfe</span><span id="count-drafts" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
+      <a class="side" href="#" data-filter="published" data-view="logs"><span data-i18n="nav_published">Veröffentlicht</span><span id="count-published" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
+      <p class="eb" data-i18n="nav_tools" style="margin:24px 12px 10px">Tools</p>
+      <a class="side" href="#" data-view="tools"><span data-i18n="nav_all_tools">Alle Tools</span><span id="count-tools" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></a>
+      <a class="side" href="#" data-view="stack"><span data-i18n="nav_my_stack">Mein Stack</span></a>
+      <a class="side" href="#" data-view="submit"><span data-i18n="nav_submit_tool">Tool eintragen</span></a>
       <div style="margin-top:auto">
-        <div class="theme" role="group" aria-label="Darstellung">
-          <button type="button" data-theme-set="light" aria-pressed="false">Hell</button>
-          <button type="button" data-theme-set="dark" aria-pressed="true">Dunkel</button>
+        <div class="theme" role="group" aria-label="Sprache">
+          <button type="button" data-lang-set="de" aria-pressed="true">DE</button>
+          <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
         </div>
-        <a id="new-log" href="#" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font-size:14px;font-weight:500">Neuer Build-Log &nbsp;→</a>
+        <div class="theme" role="group" aria-label="Darstellung">
+          <button type="button" data-theme-set="light" data-i18n="theme_light" aria-pressed="false">Hell</button>
+          <button type="button" data-theme-set="dark" data-i18n="theme_dark" aria-pressed="true">Dunkel</button>
+        </div>
+        <a id="new-log" href="#" style="display:flex;align-items:center;justify-content:center;height:46px;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font-size:14px;font-weight:500"><span data-i18n="new_log">Neuer Build-Log</span>&nbsp;→</a>
       </div>
     </div>
   </aside>
@@ -31,8 +35,8 @@
     <div id="view-logs">
     <div id="continue"></div>
     <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:34px 0 14px">
-      <h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em">Alle Build-Logs.</h2>
-      <span style="font-size:13px;color:var(--muted)">Sortiert nach: Zuletzt bearbeitet</span>
+      <h2 data-i18n="all_buildlogs" style="margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em">Alle Build-Logs.</h2>
+      <span data-i18n="sorted_by" style="font-size:13px;color:var(--muted)">Sortiert nach: Zuletzt bearbeitet</span>
     </div>
     <div id="logs" style="display:grid;border-top:1px solid var(--card-line)"></div>
     <p id="note" style="font-size:13px;color:var(--muted);padding:18px 10px"></p>
@@ -44,11 +48,11 @@
 
   <div id="editor" hidden style="position:absolute;inset:0;flex-direction:column;background:var(--bg)">
     <header style="height:60px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px 0 92px;border-bottom:1px solid var(--line);-webkit-app-region:drag">
-      <button id="ed-back" type="button" style="-webkit-app-region:no-drag;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer">← Build-Logs</button>
+      <button id="ed-back" type="button" data-i18n="ed_back" style="-webkit-app-region:no-drag;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer">← Build-Logs</button>
       <span id="ed-status" style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)"><span id="ed-dot" style="width:7px;height:7px;border-radius:50%;background:var(--muted)"></span><span id="ed-status-text"></span></span>
       <div style="margin-left:auto;display:flex;align-items:center;gap:8px;-webkit-app-region:no-drag">
         <button id="ed-save" type="button" style="height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">Entwurf speichern</button>
-        <button id="ed-publish" type="button" style="height:40px;padding:0 22px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font:inherit;font-size:14px;font-weight:500;cursor:pointer">Veröffentlichen</button>
+        <button id="ed-publish" type="button" data-i18n="publish" style="height:40px;padding:0 22px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font:inherit;font-size:14px;font-weight:500;cursor:pointer">Veröffentlichen</button>
       </div>
     </header>
     <main style="flex:1;min-height:0;overflow:auto">
@@ -56,24 +60,24 @@
         <input id="ed-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         <div id="ed-cover" style="margin:0 0 24px"></div>
         <p id="ed-eyebrow" class="eb" style="margin:0 0 16px"></p>
-        <textarea id="ed-title" placeholder="Titel" rows="1"
+        <textarea id="ed-title" data-i18n-ph="title_ph" placeholder="Titel" rows="1"
           style="border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-family:inherit;font-size:40px;font-weight:500;letter-spacing:-.035em;line-height:1.1;color:var(--text);width:100%;padding:0;margin:0 0 20px"></textarea>
-        <textarea id="ed-body" placeholder="Schreib deinen Build Log. Markdown ist erlaubt — ## Überschrift, - Liste, **fett**."
+        <textarea id="ed-body" data-i18n-ph="body_ph" placeholder="Schreib deinen Build Log. Markdown ist erlaubt — ## Überschrift, - Liste, **fett**."
           style="flex:1;min-height:300px;border:0;outline:0;background:transparent;resize:none;font-family:inherit;font-size:16px;line-height:1.7;color:var(--text);width:100%;padding:0"></textarea>
         <div id="ed-blocks" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">
-          <button type="button" class="pill" data-block="heading">+ Überschrift</button>
-          <button type="button" class="pill" data-block="list">Liste</button>
-          <button type="button" class="pill" data-block="quote">Zitat</button>
-          <button type="button" class="pill" data-block="divider">Trenner</button>
-          <button type="button" class="pill" data-block="tool">Toolkarte</button>
-          <button type="button" class="pill" data-block="image">Bild</button>
-          <button type="button" class="pill" data-block="link">Link</button>
+          <button type="button" class="pill" data-block="heading" data-i18n="blk_heading">+ Überschrift</button>
+          <button type="button" class="pill" data-block="list" data-i18n="blk_list">Liste</button>
+          <button type="button" class="pill" data-block="quote" data-i18n="blk_quote">Zitat</button>
+          <button type="button" class="pill" data-block="divider" data-i18n="blk_divider">Trenner</button>
+          <button type="button" class="pill" data-block="tool" data-i18n="blk_tool">Toolkarte</button>
+          <button type="button" class="pill" data-block="image" data-i18n="blk_image">Bild</button>
+          <button type="button" class="pill" data-block="link" data-i18n="blk_link">Link</button>
         </div>
         <input id="ed-block-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         <section id="ed-stack" style="margin-top:44px;border:1px solid var(--card-line);border-radius:16px;padding:22px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px">
-            <h2 style="margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em">Stack &amp; Kosten</h2>
-            <button id="ed-stack-add" type="button" class="pill">+ Tool</button>
+            <h2 data-i18n="stack_costs" style="margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em">Stack &amp; Kosten</h2>
+            <button id="ed-stack-add" type="button" class="pill" data-i18n="add_tool">+ Tool</button>
           </div>
           <div id="ed-stack-picker" hidden style="margin-top:14px"></div>
           <div id="ed-stack-rows"></div>
@@ -87,10 +91,10 @@
   <div id="signin" hidden style="position:absolute;inset:0;align-items:center;justify-content:center;background:var(--bg);-webkit-app-region:drag">
     <form id="signin-form" style="width:360px;display:grid;gap:18px;-webkit-app-region:no-drag">
       <span style="font-size:27px;font-weight:850;letter-spacing:-1px;line-height:1">huntellect</span>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted)">Melde dich an deiner Installation an, damit deine Build Logs hier erscheinen.</p>
-      <label class="f">E-Mail<input id="email" type="email" autocomplete="username" placeholder="du@beispiel.de" required autocapitalize="none" spellcheck="false"></label>
-      <label class="f">Passwort<input id="password" type="password" autocomplete="current-password" placeholder="Dein Passwort" required></label>
-      <button type="submit" style="height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">Anmelden</button>
+      <p data-i18n="signin_intro" style="margin:0;font-size:14px;line-height:1.6;color:var(--muted)">Melde dich an deiner Installation an, damit deine Build Logs hier erscheinen.</p>
+      <label class="f"><span data-i18n="email">E-Mail</span><input id="email" type="email" autocomplete="username" data-i18n-ph="email_ph" placeholder="du@beispiel.de" required autocapitalize="none" spellcheck="false"></label>
+      <label class="f"><span data-i18n="password">Passwort</span><input id="password" type="password" autocomplete="current-password" data-i18n-ph="password_ph" placeholder="Dein Passwort" required></label>
+      <button type="submit" data-i18n="signin_btn" style="height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">Anmelden</button>
       <p id="signin-error" style="margin:0;font-size:13px;line-height:1.5;color:var(--muted);min-height:19px"></p>
     </form>
   </div>

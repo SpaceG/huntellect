@@ -1,4 +1,99 @@
-// Regler hell/dunkel. Dunkel ist die Voreinstellung, die Wahl bleibt gespeichert.
+// --- Sprache -----------------------------------------------------------------
+const I18N = {
+  de: {
+    nav_buildlogs: 'Build-Logs', nav_all: 'Alle', nav_drafts: 'Entwürfe', nav_published: 'Veröffentlicht',
+    nav_tools: 'Tools', nav_all_tools: 'Alle Tools', nav_my_stack: 'Mein Stack', nav_submit_tool: 'Tool eintragen',
+    theme_light: 'Hell', theme_dark: 'Dunkel', new_log: 'Neuer Build-Log',
+    all_buildlogs: 'Alle Build-Logs.', sorted_by: 'Sortiert nach: Zuletzt bearbeitet',
+    ed_back: '← Build-Logs', publish: 'Veröffentlichen', save_draft: 'Entwurf speichern', save_as_draft: 'Als Entwurf speichern',
+    title_ph: 'Titel', body_ph: 'Schreib deinen Build Log. Markdown ist erlaubt — ## Überschrift, - Liste, **fett**.',
+    blk_heading: '+ Überschrift', blk_list: 'Liste', blk_quote: 'Zitat', blk_divider: 'Trenner', blk_tool: 'Toolkarte', blk_image: 'Bild', blk_link: 'Link',
+    stack_costs: 'Stack & Kosten', add_tool: '+ Tool',
+    signin_intro: 'Melde dich an deiner Installation an, damit deine Build Logs hier erscheinen.',
+    email: 'E-Mail', password: 'Passwort', email_ph: 'du@beispiel.de', password_ph: 'Dein Passwort', signin_btn: 'Anmelden',
+    tpl_fallback: 'Build Log', just_now: 'gerade eben', min_ago: 'vor {n} Min.', hours_ago: 'vor {n} Std.',
+    block_one: 'Block', block_many: 'Blöcke', untitled: 'Ohne Titel', status_published: 'Veröffentlicht', status_draft: 'Entwurf',
+    keep_writing: 'Weiterschreiben', last_edited: 'Zuletzt bearbeitet {d}', per_month_suffix: '/ Monat',
+    no_drafts: 'Keine Entwürfe.', none_published: 'Noch nichts veröffentlicht.', no_logs: 'Noch kein Build Log in diesem Konto.',
+    tools_heading: 'Alle Tools.', tools_sub: '{n} Tools im Katalog · zum Öffnen anklicken',
+    mystack_heading: 'Mein Stack.', mystack_sub: 'Die Tools, mit denen du in deinen Build Logs gebaut hast.',
+    used_times: '{n}× genutzt', mystack_empty: 'Noch keine Tools in deinen Build Logs. Füge im Editor unter „Stack & Kosten“ welche hinzu.',
+    submit_heading: 'Tool eintragen.', submit_note: 'Das Formular zum Eintragen eines neuen Tools kommt als Nächstes.',
+    reading_time: '{n} Min. Lesezeit', cover_add: '+ Titelbild hinzufügen', cover_change: 'Ändern', cover_remove: 'Entfernen', cover_alt: 'Titelbild',
+    remove: 'Entfernen', amount_ph: 'Betrag', verdict_ph: 'Kurzes Urteil (optional)',
+    per_month: 'pro Monat', per_year: 'pro Jahr', once: 'einmalig', free: 'kostenlos',
+    stack_empty: 'Noch keine Tools. Füge die Werkzeuge hinzu, mit denen du gebaut hast.', sum_approx: 'Summe ≈ {v}',
+    tool_search_ph: 'Tool suchen', no_tool_found: 'Kein Tool gefunden.', insert_toolcard: 'Toolkarte einfügen', close: 'Schließen',
+    insert_link: 'Link einfügen', link_title_ph: 'Titel (optional)', insert: 'Einfügen', image_word: 'Bild',
+    st_saved: 'Gespeichert', st_new_draft: 'Neuer Entwurf', st_unsaved: 'Ungespeicherte Änderungen',
+    st_publish_missing: 'Zum Veröffentlichen fehlen Titel oder Text.', st_publishing: 'Wird veröffentlicht…', st_saving: 'Wird gespeichert…',
+    st_saved_account: 'Im Konto gespeichert', st_conflict: 'Anderswo geändert — mit „Build-Logs“ neu laden.',
+    st_saving_draft: 'Wird als Entwurf gespeichert…', st_saved_draft: 'Als Entwurf gespeichert',
+    err_save_failed: 'Speichern ging schief.', err_offline_failed: 'Offline nehmen ging schief.',
+    err_image_read: 'Bild konnte nicht gelesen werden.', err_image_big: 'Bild zu groß. Bitte ein kleineres wählen.',
+    err_site: 'Die Seite antwortet nicht wie erwartet. Läuft MAMP?',
+    err_bad_credentials: 'E-Mail oder Passwort stimmt nicht.', err_rate_limited: 'Zu viele Versuche. Wieder möglich in {n} Minuten.',
+    err_session_expired: 'Die Sitzung ist abgelaufen. Noch einmal versuchen.', err_login_failed: 'Die Anmeldung ging schief ({n}).',
+  },
+  en: {
+    nav_buildlogs: 'Build Logs', nav_all: 'All', nav_drafts: 'Drafts', nav_published: 'Published',
+    nav_tools: 'Tools', nav_all_tools: 'All Tools', nav_my_stack: 'My Stack', nav_submit_tool: 'Submit a Tool',
+    theme_light: 'Light', theme_dark: 'Dark', new_log: 'New Build Log',
+    all_buildlogs: 'All Build Logs.', sorted_by: 'Sorted by: Last edited',
+    ed_back: '← Build Logs', publish: 'Publish', save_draft: 'Save draft', save_as_draft: 'Save as draft',
+    title_ph: 'Title', body_ph: 'Write your build log. Markdown is supported — ## heading, - list, **bold**.',
+    blk_heading: '+ Heading', blk_list: 'List', blk_quote: 'Quote', blk_divider: 'Divider', blk_tool: 'Tool card', blk_image: 'Image', blk_link: 'Link',
+    stack_costs: 'Stack & Costs', add_tool: '+ Tool',
+    signin_intro: 'Sign in to your installation to see your build logs here.',
+    email: 'Email', password: 'Password', email_ph: 'you@example.com', password_ph: 'Your password', signin_btn: 'Sign in',
+    tpl_fallback: 'Build Log', just_now: 'just now', min_ago: '{n} min ago', hours_ago: '{n} h ago',
+    block_one: 'block', block_many: 'blocks', untitled: 'Untitled', status_published: 'Published', status_draft: 'Draft',
+    keep_writing: 'Keep writing', last_edited: 'Last edited {d}', per_month_suffix: '/ month',
+    no_drafts: 'No drafts.', none_published: 'Nothing published yet.', no_logs: 'No build logs in this account yet.',
+    tools_heading: 'All Tools.', tools_sub: '{n} tools in the catalogue · click to open',
+    mystack_heading: 'My Stack.', mystack_sub: 'The tools you built with across your build logs.',
+    used_times: 'used {n}×', mystack_empty: 'No tools in your build logs yet. Add some in the editor under “Stack & Costs”.',
+    submit_heading: 'Submit a Tool.', submit_note: 'The form to submit a new tool is coming next.',
+    reading_time: '{n} min read', cover_add: '+ Add cover image', cover_change: 'Change', cover_remove: 'Remove', cover_alt: 'Cover image',
+    remove: 'Remove', amount_ph: 'Amount', verdict_ph: 'Short verdict (optional)',
+    per_month: 'per month', per_year: 'per year', once: 'one-time', free: 'free',
+    stack_empty: 'No tools yet. Add the tools you built with.', sum_approx: 'Sum ≈ {v}',
+    tool_search_ph: 'Search tools', no_tool_found: 'No tool found.', insert_toolcard: 'Insert tool card', close: 'Close',
+    insert_link: 'Insert link', link_title_ph: 'Title (optional)', insert: 'Insert', image_word: 'Image',
+    st_saved: 'Saved', st_new_draft: 'New draft', st_unsaved: 'Unsaved changes',
+    st_publish_missing: 'Publishing needs a title and body.', st_publishing: 'Publishing…', st_saving: 'Saving…',
+    st_saved_account: 'Saved to your account', st_conflict: 'Changed elsewhere — reload with “Build Logs”.',
+    st_saving_draft: 'Saving as draft…', st_saved_draft: 'Saved as draft',
+    err_save_failed: 'Saving failed.', err_offline_failed: 'Taking offline failed.',
+    err_image_read: 'Could not read the image.', err_image_big: 'Image too large. Please choose a smaller one.',
+    err_site: 'The site is not responding as expected. Is MAMP running?',
+    err_bad_credentials: 'Wrong email or password.', err_rate_limited: 'Too many attempts. Try again in {n} minutes.',
+    err_session_expired: 'Your session expired. Try again.', err_login_failed: 'Sign-in failed ({n}).',
+  },
+};
+
+let lang = 'de';
+
+function t(key, params) {
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.de[key] ?? key;
+  if (params) for (const k in params) s = s.split('{' + k + '}').join(params[k]);
+  return s;
+}
+
+function applyStaticI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
+}
+
+function loginError(answer) {
+  if (answer.errorKey === 'rate_limited') return t('err_rate_limited', { n: answer.minutes });
+  if (answer.errorKey === 'bad_credentials') return t('err_bad_credentials');
+  if (answer.errorKey === 'csrf') return t('err_session_expired');
+  return t('err_login_failed', { n: answer.status ?? '?' });
+}
+
+// --- Regler hell/dunkel. Dunkel ist die Voreinstellung, die Wahl bleibt gespeichert.
 const themeButtons = document.querySelectorAll('[data-theme-set]');
 
 function applyTheme(theme) {
@@ -35,16 +130,16 @@ const asset = value => {
   return /^(data:|https?:\/\/)/.test(value) ? value : origin + value;
 };
 
-const templateName = key => templateNames.get(key) || 'Build Log';
+const templateName = key => templateNames.get(key) || t('tpl_fallback');
 
 function formatDate(iso) {
   const stamp = Date.parse(iso);
   if (Number.isNaN(stamp)) return '';
   const minutes = Math.round((Date.now() - stamp) / 60000);
-  if (minutes < 2) return 'gerade eben';
-  if (minutes < 60) return `vor ${minutes} Min.`;
-  if (minutes < 60 * 24) return `vor ${Math.round(minutes / 60)} Std.`;
-  return new Date(stamp).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' });
+  if (minutes < 2) return t('just_now');
+  if (minutes < 60) return t('min_ago', { n: minutes });
+  if (minutes < 60 * 24) return t('hours_ago', { n: Math.round(minutes / 60) });
+  return new Date(stamp).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-CH', { day: 'numeric', month: 'short' });
 }
 
 function countBlocks(body) {
@@ -66,7 +161,7 @@ function monthlyCost(stack) {
   }, 0);
   if (total <= 0) return '';
   const currency = (stack.find(item => item.currency) || {}).currency || 'CHF';
-  return `${Math.round(total)} ${currency} / Monat`;
+  return `${Math.round(total)} ${currency} ${t('per_month_suffix')}`;
 }
 
 function logosFor(stack) {
@@ -86,20 +181,20 @@ function renderContinue(log) {
   const blocks = countBlocks(log.body);
   const cost = monthlyCost(log.stack);
   const meta = [
-    `Zuletzt bearbeitet ${formatDate(log.updatedAt)}`,
-    blocks ? `${blocks} ${blocks === 1 ? 'Block' : 'Blöcke'}` : '',
+    t('last_edited', { d: formatDate(log.updatedAt) }),
+    blocks ? `${blocks} ${blocks === 1 ? t('block_one') : t('block_many')}` : '',
     cost,
   ].filter(Boolean).join(' · ');
   const cover = asset(log.cover);
   target.innerHTML = `
-    <p class="eb" style="margin-bottom:10px">Weiterschreiben</p>
+    <p class="eb" style="margin-bottom:10px">${escape(t('keep_writing'))}</p>
     <section style="display:grid;grid-template-columns:${cover ? '1.15fr 1fr' : '1fr'};gap:0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--card-line)">
-      ${cover ? `<img src="${escape(cover)}" alt="Titelbild" style="width:100%;height:290px;object-fit:cover">` : ''}
+      ${cover ? `<img src="${escape(cover)}" alt="${escape(t('cover_alt'))}" style="width:100%;height:290px;object-fit:cover">` : ''}
       <div style="padding:32px 34px;display:flex;flex-direction:column;min-height:290px;box-sizing:border-box">
-        <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--chip-line);border-radius:999px;padding:4px 10px;font-size:11px;color:var(--side)"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b"></span>Entwurf · ${escape(templateName(log.template))}</span>
-        <h1 style="margin:18px 0 0;font-family:'PT Serif',serif;font-weight:400;font-size:38px;line-height:1.1;letter-spacing:-.02em">${escape(log.title || 'Ohne Titel')}</h1>
+        <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--chip-line);border-radius:999px;padding:4px 10px;font-size:11px;color:var(--side)"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b"></span>${escape(t('status_draft'))} · ${escape(templateName(log.template))}</span>
+        <h1 style="margin:18px 0 0;font-family:'PT Serif',serif;font-weight:400;font-size:38px;line-height:1.1;letter-spacing:-.02em">${escape(log.title || t('untitled'))}</h1>
         <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--muted)">${escape(meta)}</p>
-        <button type="button" data-open="${escape(log.id)}" style="margin-top:auto;align-self:flex-start;font-size:14px;padding:0 0 6px;border:0;border-bottom:1px solid var(--link-line);background:transparent;color:var(--text);font-family:inherit;cursor:pointer">Weiterschreiben &nbsp;→</button>
+        <button type="button" data-open="${escape(log.id)}" style="margin-top:auto;align-self:flex-start;font-size:14px;padding:0 0 6px;border:0;border-bottom:1px solid var(--link-line);background:transparent;color:var(--text);font-family:inherit;cursor:pointer">${escape(t('keep_writing'))} &nbsp;→</button>
       </div>
     </section>`;
 }
@@ -114,11 +209,11 @@ function renderRows(logs) {
         ? `<img src="${escape(cover)}" alt="" style="width:88px;height:52px;object-fit:cover;border-radius:7px">`
         : '<span style="width:88px;height:52px;border-radius:7px;background:var(--card);border:1px solid var(--card-line)"></span>'}
       <div style="min-width:0">
-        <div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escape(log.title || 'Ohne Titel')}</div>
+        <div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escape(log.title || t('untitled'))}</div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px">${escape(templateName(log.template))}</div>
       </div>
       <div style="display:flex">${logosFor(log.stack)}</div>
-      <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--side)"><span style="width:6px;height:6px;border-radius:50%;background:${published ? '#22c55e' : '#a1a1aa'}"></span>${published ? 'Veröffentlicht' : 'Entwurf'}</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--side)"><span style="width:6px;height:6px;border-radius:50%;background:${published ? '#22c55e' : '#a1a1aa'}"></span>${escape(published ? t('status_published') : t('status_draft'))}</span>
       <span style="font-size:12px;color:var(--muted);text-align:right">${escape(formatDate(log.updatedAt))}</span>
     </button>`;
   }).join('');
@@ -152,8 +247,8 @@ function applyFilter() {
     : allLogs;
   renderRows(list);
   const note = document.getElementById('note');
-  if (!allLogs.length) note.textContent = 'Noch kein Build Log in diesem Konto.';
-  else if (!list.length) note.textContent = listFilter === 'draft' ? 'Keine Entwürfe.' : 'Noch nichts veröffentlicht.';
+  if (!allLogs.length) note.textContent = t('no_logs');
+  else if (!list.length) note.textContent = listFilter === 'draft' ? t('no_drafts') : t('none_published');
   else note.textContent = '';
 }
 
@@ -174,10 +269,10 @@ function showView(name) {
 // Alle Tools: der oeffentliche Katalog als Kachelraster.
 function renderTools() {
   const target = document.getElementById('view-tools');
-  const sorted = [...tools].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const sorted = [...tools].sort((a, b) => a.name.localeCompare(b.name, lang));
   target.innerHTML = `
-    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">Alle Tools.</h2>
-    <p style="margin:0 0 22px;font-size:13px;color:var(--muted)">${sorted.length} Tools im Katalog · zum Öffnen anklicken</p>
+    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">${escape(t('tools_heading'))}</h2>
+    <p style="margin:0 0 22px;font-size:13px;color:var(--muted)">${escape(t('tools_sub', { n: sorted.length }))}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
       ${sorted.map(tool => `
         <button type="button" class="tool-card" data-open-url="${escape(tool.url || '')}">
@@ -203,21 +298,21 @@ function renderMyStack() {
     .map(entry => ({ ...entry, tool: tools.find(tool => tool.id === entry.id) }))
     .sort((a, b) => b.posts - a.posts);
   target.innerHTML = `
-    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">Mein Stack.</h2>
-    <p style="margin:0 0 22px;font-size:13px;color:var(--muted)">Die Tools, mit denen du in deinen Build Logs gebaut hast.</p>
+    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">${escape(t('mystack_heading'))}</h2>
+    <p style="margin:0 0 22px;font-size:13px;color:var(--muted)">${escape(t('mystack_sub'))}</p>
     ${rows.length ? `<div style="display:grid;border-top:1px solid var(--card-line)">${rows.map(row => `
       <button type="button" class="row" data-open-url="${escape(row.tool ? row.tool.url || '' : '')}" style="text-align:left;font-family:inherit;color:inherit;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 10px;border:0;border-bottom:1px solid var(--card-line);background:transparent;cursor:pointer;width:100%">
         ${row.tool && row.tool.logo ? `<img src="${escape(asset(row.tool.logo))}" alt="" style="width:40px;height:40px;border-radius:9px;object-fit:contain;background:#fff">` : `<span style="width:40px;height:40px;border-radius:9px;background:var(--card)"></span>`}
         <span style="min-width:0"><span style="display:block;font-size:15px;font-weight:500">${escape(row.tool ? row.tool.name : row.id)}</span><span style="display:block;font-size:12px;color:var(--muted);margin-top:2px">${escape(row.tool ? (row.tool.category || 'Tool') : '')}</span></span>
-        <span style="font-size:12px;color:var(--muted)">${row.posts}× genutzt</span>
+        <span style="font-size:12px;color:var(--muted)">${escape(t('used_times', { n: row.posts }))}</span>
       </button>`).join('')}</div>`
-    : '<p style="font-size:13px;color:var(--muted)">Noch keine Tools in deinen Build Logs. Füge im Editor unter „Stack & Kosten" welche hinzu.</p>'}`;
+    : `<p style="font-size:13px;color:var(--muted)">${escape(t('mystack_empty'))}</p>`}`;
 }
 
 function renderSubmitPlaceholder() {
   document.getElementById('view-submit').innerHTML = `
-    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">Tool eintragen.</h2>
-    <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);max-width:420px">Das Formular zum Eintragen eines neuen Tools kommt als Nächstes.</p>`;
+    <h2 style="margin:0 0 4px;font-size:22px;font-weight:600;letter-spacing:-.03em">${escape(t('submit_heading'))}</h2>
+    <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);max-width:420px">${escape(t('submit_note'))}</p>`;
 }
 
 // Tool-Website im echten Browser oeffnen.
@@ -274,7 +369,7 @@ function setStatus(text, color) {
 // Bei einem veroeffentlichten Beitrag heisst der linke Knopf "Als Entwurf
 // speichern" und nimmt ihn zugleich offline; sonst normal "Entwurf speichern".
 function refreshSaveButton() {
-  elSave.textContent = (current && current.status === 'published') ? 'Als Entwurf speichern' : 'Entwurf speichern';
+  elSave.textContent = (current && current.status === 'published') ? t('save_as_draft') : t('save_draft');
 }
 
 function grow(el) {
@@ -284,7 +379,7 @@ function grow(el) {
 
 function refreshEyebrow() {
   const name = templateName(current.template);
-  elEyebrow.textContent = `${name} · ${readingTime(elBody.value)} Min. Lesezeit`;
+  elEyebrow.textContent = `${name} · ${t('reading_time', { n: readingTime(elBody.value) })}`;
 }
 
 // Die Seite speichert Bloecke als unlesbare [[bl:...]]-Codes. Beim Oeffnen
@@ -292,7 +387,7 @@ function refreshEyebrow() {
 function decodeBlocks(body) {
   return String(body || '').replace(/\[\[bl:([A-Za-z0-9+/=]+)\]\]/g, (whole, b64) => {
     try {
-      const json = decodeURIComponent(escape(atob(b64)));
+      const json = decodeURIComponent(globalThis.escape(atob(b64)));
       const block = JSON.parse(json);
       if (block.type === 'tool' && block.id) return `[[tool:${block.id}]]`;
       if (block.type === 'image' && block.src) return `![${block.alt || ''}](${block.src})`;
@@ -344,16 +439,16 @@ function toolButtons(hits, attr) {
       ${tool.logo ? `<img src="${escape(asset(tool.logo))}" alt="" style="width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;flex:none">` : '<span style="width:28px;height:28px;border-radius:7px;background:var(--card);flex:none"></span>'}
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escape(tool.name)}</span>
       <span style="color:var(--muted);font-size:12px">${escape(tool.category || '')}</span>
-    </button>`).join('') || '<p style="margin:8px 2px;font-size:13px;color:var(--muted)">Kein Tool gefunden.</p>';
+    </button>`).join('') || `<p style="margin:8px 2px;font-size:13px;color:var(--muted)">${escape(t('no_tool_found'))}</p>`;
 }
 
 function openToolPopover() {
   showPopover(`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <strong style="font-size:15px;font-weight:600">Toolkarte einfügen</strong>
-      <button type="button" class="pill" data-pop-close style="height:28px;padding:0 10px">Schließen</button>
+      <strong style="font-size:15px;font-weight:600">${escape(t('insert_toolcard'))}</strong>
+      <button type="button" class="pill" data-pop-close style="height:28px;padding:0 10px">${escape(t('close'))}</button>
     </div>
-    <input id="ed-pop-search" class="st-field" type="text" placeholder="Tool suchen" autocomplete="off">
+    <input id="ed-pop-search" class="st-field" type="text" placeholder="${escape(t('tool_search_ph'))}" autocomplete="off">
     <div id="ed-pop-results" style="max-height:46vh;overflow:auto;margin-top:8px;display:grid;gap:2px"></div>`);
   const search = document.getElementById('ed-pop-search');
   const results = document.getElementById('ed-pop-results');
@@ -377,13 +472,13 @@ function openToolPopover() {
 function openLinkPopover() {
   showPopover(`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <strong style="font-size:15px;font-weight:600">Link einfügen</strong>
-      <button type="button" class="pill" data-pop-close style="height:28px;padding:0 10px">Schließen</button>
+      <strong style="font-size:15px;font-weight:600">${escape(t('insert_link'))}</strong>
+      <button type="button" class="pill" data-pop-close style="height:28px;padding:0 10px">${escape(t('close'))}</button>
     </div>
     <div style="display:grid;gap:10px">
       <input id="ed-link-url" class="st-field" type="url" placeholder="https://…" autocomplete="off">
-      <input id="ed-link-title" class="st-field" type="text" placeholder="Titel (optional)" autocomplete="off">
-      <button type="button" id="ed-link-insert" class="pill" style="justify-self:start;height:36px">Einfügen</button>
+      <input id="ed-link-title" class="st-field" type="text" placeholder="${escape(t('link_title_ph'))}" autocomplete="off">
+      <button type="button" id="ed-link-insert" class="pill" style="justify-self:start;height:36px">${escape(t('insert'))}</button>
     </div>`);
   const url = document.getElementById('ed-link-url');
   url.focus();
@@ -415,14 +510,14 @@ elBlockImage.addEventListener('change', async () => {
   if (!file) return;
   try {
     const url = await processImage(file);
-    insertBlock(`![Bild](${url})`);
+    insertBlock(`![${t('image_word')}](${url})`);
   } catch (error) {
     setStatus(error.message, '#f87171');
   }
 });
 
 const CURRENCIES = ['CHF', 'EUR', 'USD'];
-const PERIODS = [['month', 'pro Monat'], ['year', 'pro Jahr'], ['once', 'einmalig'], ['free', 'kostenlos']];
+const periods = () => [['month', t('per_month')], ['year', t('per_year')], ['once', t('once')], ['free', t('free')]];
 
 function toolById(id) {
   return tools.find(tool => tool.id === id);
@@ -445,29 +540,29 @@ function renderStack() {
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
           ${logo}
           <strong style="flex:1;font-size:15px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escape(name)}</strong>
-          <button type="button" class="pill" data-stack-remove="${index}" style="height:28px;padding:0 10px">Entfernen</button>
+          <button type="button" class="pill" data-stack-remove="${index}" style="height:28px;padding:0 10px">${escape(t('remove'))}</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px">
-          <input class="st-field" type="text" inputmode="decimal" placeholder="Betrag" value="${escape(item.amount || '')}" data-stack="${index}" data-field="amount"${free ? ' disabled style="opacity:.5"' : ''}>
+          <input class="st-field" type="text" inputmode="decimal" placeholder="${escape(t('amount_ph'))}" value="${escape(item.amount || '')}" data-stack="${index}" data-field="amount"${free ? ' disabled style="opacity:.5"' : ''}>
           <select class="st-field" data-stack="${index}" data-field="currency"${free ? ' disabled style="opacity:.5"' : ''}>${options(CURRENCIES.map(c => [c, c]), item.currency || 'CHF')}</select>
-          <select class="st-field" data-stack="${index}" data-field="period">${options(PERIODS, item.period || 'month')}</select>
+          <select class="st-field" data-stack="${index}" data-field="period">${options(periods(), item.period || 'month')}</select>
         </div>
-        <input class="st-field" type="text" maxlength="500" placeholder="Kurzes Urteil (optional)" value="${escape(item.verdict || '')}" data-stack="${index}" data-field="verdict" style="margin-top:10px">
+        <input class="st-field" type="text" maxlength="500" placeholder="${escape(t('verdict_ph'))}" value="${escape(item.verdict || '')}" data-stack="${index}" data-field="verdict" style="margin-top:10px">
       </div>`;
-  }).join('') : '<p style="margin:14px 2px 2px;font-size:13px;color:var(--muted)">Noch keine Tools. Füge die Werkzeuge hinzu, mit denen du gebaut hast.</p>';
+  }).join('') : `<p style="margin:14px 2px 2px;font-size:13px;color:var(--muted)">${escape(t('stack_empty'))}</p>`;
   renderStackTotal();
 }
 
 function renderStackTotal() {
   const total = monthlyCost(current.stack);
-  elStackTotal.textContent = total ? `Summe ≈ ${total}` : '';
+  elStackTotal.textContent = total ? t('sum_approx', { v: total }) : '';
 }
 
 // Suche aus dem Katalog, um ein Tool hinzuzufuegen.
 function openPicker() {
   elStackPicker.hidden = false;
   elStackPicker.innerHTML = `
-    <input id="ed-stack-search" class="st-field" type="text" placeholder="Tool suchen" autocomplete="off">
+    <input id="ed-stack-search" class="st-field" type="text" placeholder="${escape(t('tool_search_ph'))}" autocomplete="off">
     <div id="ed-stack-results" style="max-height:240px;overflow:auto;margin-top:8px;display:grid;gap:2px"></div>`;
   const search = document.getElementById('ed-stack-search');
   const results = document.getElementById('ed-stack-results');
@@ -529,15 +624,15 @@ function renderCover() {
   if (src) {
     elCover.innerHTML = `
       <div style="position:relative;height:190px;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--card-line)">
-        <img src="${escape(src)}" alt="Titelbild" style="width:100%;height:100%;object-fit:cover">
+        <img src="${escape(src)}" alt="${escape(t('cover_alt'))}" style="width:100%;height:100%;object-fit:cover">
         <div style="position:absolute;right:12px;bottom:12px;display:flex;gap:8px">
-          <button type="button" data-cover="change" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#18181b;font:inherit;font-size:12px;cursor:pointer">Ändern</button>
-          <button type="button" data-cover="remove" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(24,24,27,.72);color:#fff;font:inherit;font-size:12px;cursor:pointer">Entfernen</button>
+          <button type="button" data-cover="change" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#18181b;font:inherit;font-size:12px;cursor:pointer">${escape(t('cover_change'))}</button>
+          <button type="button" data-cover="remove" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(24,24,27,.72);color:#fff;font:inherit;font-size:12px;cursor:pointer">${escape(t('cover_remove'))}</button>
         </div>
       </div>`;
   } else {
     elCover.innerHTML = `
-      <button type="button" data-cover="add" style="width:100%;height:120px;border:1px dashed var(--chip-line);border-radius:14px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">+ Titelbild hinzufügen</button>`;
+      <button type="button" data-cover="add" style="width:100%;height:120px;border:1px dashed var(--chip-line);border-radius:14px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">${escape(t('cover_add'))}</button>`;
   }
 }
 
@@ -545,10 +640,10 @@ function renderCover() {
 function processImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+    reader.onerror = () => reject(new Error(t('err_image_read')));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+      img.onerror = () => reject(new Error(t('err_image_read')));
       img.onload = () => {
         const max = 2000;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
@@ -560,7 +655,7 @@ function processImage(file) {
         canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         const url = canvas.toDataURL('image/webp', 0.85);
         const bytes = Math.ceil((url.length - url.indexOf(',') - 1) * 3 / 4);
-        if (bytes > 5 * 1024 * 1024) { reject(new Error('Bild zu groß. Bitte ein kleineres wählen.')); return; }
+        if (bytes > 5 * 1024 * 1024) { reject(new Error(t('err_image_big'))); return; }
         resolve(url);
       };
       img.src = reader.result;
@@ -599,7 +694,7 @@ function openEditor(doc) {
   renderStack();
   refreshEyebrow();
   const live = current.status === 'published';
-  setStatus(live ? 'Veröffentlicht' : (current.serverId ? 'Gespeichert' : 'Neuer Entwurf'), live ? '#22c55e' : 'var(--muted)');
+  setStatus(live ? t('status_published') : (current.serverId ? t('st_saved') : t('st_new_draft')), live ? '#22c55e' : 'var(--muted)');
   refreshSaveButton();
   editor.hidden = false;
   grow(elTitle); // erst messen, wenn der Editor sichtbar ist, sonst wird die Hoehe null
@@ -621,7 +716,7 @@ function newDocument() {
 function markDirty() {
   dirty = true;
   refreshEyebrow();
-  if (!saving) setStatus('Ungespeicherte Änderungen', 'var(--muted)');
+  if (!saving) setStatus(t('st_unsaved'), 'var(--muted)');
 }
 
 elTitle.addEventListener('input', () => { grow(elTitle); markDirty(); });
@@ -632,11 +727,11 @@ async function save(mode) {
   current.title = elTitle.value.trim();
   current.body = elBody.value;
   if (mode === 'publish' && (!current.title || !current.body.trim())) {
-    setStatus('Zum Veröffentlichen fehlen Titel oder Text.', '#f87171');
+    setStatus(t('st_publish_missing'), '#f87171');
     return;
   }
   saving = true;
-  setStatus(mode === 'publish' ? 'Wird veröffentlicht…' : 'Wird gespeichert…', 'var(--muted)');
+  setStatus(mode === 'publish' ? t('st_publishing') : t('st_saving'), 'var(--muted)');
   const result = await window.desk.save(current, mode);
   saving = false;
   if (result.ok) {
@@ -647,16 +742,16 @@ async function save(mode) {
     renderStack();
     dirty = false;
     const live = current.status === 'published';
-    setStatus(live ? 'Veröffentlicht' : 'Im Konto gespeichert', '#22c55e');
+    setStatus(live ? t('status_published') : t('st_saved_account'), '#22c55e');
     refreshSaveButton();
     return;
   }
   if (result.conflict) {
-    setStatus('Anderswo geändert — mit „Build-Logs" neu laden.', '#f87171');
+    setStatus(t('st_conflict'), '#f87171');
     if (result.document) current = result.document;
     return;
   }
-  setStatus(result.error || 'Speichern ging schief.', '#f87171');
+  setStatus(result.error || t('err_save_failed'), '#f87171');
 }
 
 // Ein veroeffentlichter Beitrag: Aenderungen sichern UND offline nehmen.
@@ -665,9 +760,9 @@ async function saveAsDraft() {
   current.title = elTitle.value.trim();
   current.body = elBody.value;
   saving = true;
-  setStatus('Wird als Entwurf gespeichert…', 'var(--muted)');
+  setStatus(t('st_saving_draft'), 'var(--muted)');
   const saved = await window.desk.save(current, 'draft');
-  if (!saved.ok) { saving = false; setStatus(saved.error || 'Speichern ging schief.', '#f87171'); return; }
+  if (!saved.ok) { saving = false; setStatus(saved.error || t('err_save_failed'), '#f87171'); return; }
   current = saved.document;
   const offline = current.deleteUrl ? await window.desk.mutate(current.deleteUrl, 'unpublish') : { ok: true, document: current };
   saving = false;
@@ -676,11 +771,11 @@ async function saveAsDraft() {
     documents.set(current.id, current);
     elBody.value = decodeBlocks(current.body || '');
     dirty = false;
-    setStatus('Als Entwurf gespeichert', 'var(--muted)');
+    setStatus(t('st_saved_draft'), 'var(--muted)');
     refreshSaveButton();
     return;
   }
-  setStatus(offline.error || 'Offline nehmen ging schief.', '#f87171');
+  setStatus(offline.error || t('err_offline_failed'), '#f87171');
 }
 
 elSave.addEventListener('click', () => {
@@ -708,11 +803,11 @@ async function load() {
   }
   if (answer.reason === 'auth') {
     signin.hidden = false;
-    if (answer.error) signinError.textContent = answer.error;
+    if (answer.errorKey) signinError.textContent = loginError(answer);
     document.getElementById('email').focus();
     return;
   }
-  document.getElementById('note').textContent = 'Die Seite antwortet nicht wie erwartet. Läuft MAMP?';
+  document.getElementById('note').textContent = t('err_site');
 }
 
 document.getElementById('signin-form').addEventListener('submit', async event => {
@@ -722,7 +817,7 @@ document.getElementById('signin-form').addEventListener('submit', async event =>
     document.getElementById('email').value,
     document.getElementById('password').value,
   );
-  if (!attempt.ok) { signinError.textContent = attempt.error; return; }
+  if (!attempt.ok) { signinError.textContent = loginError(attempt); return; }
   document.getElementById('password').value = '';
   load();
 });
@@ -744,4 +839,34 @@ document.addEventListener('click', event => {
   if (link) event.preventDefault();
 });
 
-load();
+// --- Sprachregler + Start ----------------------------------------------------
+
+const langButtons = document.querySelectorAll('[data-lang-set]');
+
+function applyLang(value) {
+  lang = I18N[value] ? value : 'de';
+  langButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.langSet === lang)));
+  try { localStorage.setItem('lang', lang); } catch { /* ohne Speicher geht es auch */ }
+  applyStaticI18n();
+}
+
+langButtons.forEach(button => {
+  button.addEventListener('click', async () => {
+    if (button.dataset.langSet === lang) return;
+    applyLang(button.dataset.langSet);
+    await window.desk.setLocale(lang);
+    if (!signin.hidden) return;        // auf der Anmeldung: nur Beschriftungen
+    const openId = editor.hidden ? null : (current && current.id);
+    await load();                      // Inhalte in neuer Sprache holen
+    if (openId) { const doc = documents.get(openId); if (doc) openEditor(doc); }
+  });
+});
+
+let savedLang = null;
+try { savedLang = localStorage.getItem('lang'); } catch { /* ohne Speicher geht es auch */ }
+
+(async () => {
+  applyLang(savedLang === 'en' ? 'en' : 'de');
+  await window.desk.setLocale(lang);
+  load();
+})();

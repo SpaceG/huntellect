@@ -16,13 +16,18 @@ const CONFIG = /<script id="app-bl-config" type="application\/json">\s*([\s\S]*?
 const AUTH_PAGE = /id="account-password"/;
 
 let profile = PROFILES.local;
+let locale = 'de'; // de | en — bestimmt die Sprache der Inhalte von der Seite
 
 function useProfile(name) {
   profile = PROFILES[name] ?? PROFILES.local;
 }
 
+function setLocale(name) {
+  locale = name === 'en' ? 'en' : 'de';
+}
+
 function url(route) {
-  return profile.baseUrl + '/de' + route;
+  return profile.baseUrl + '/' + locale + route;
 }
 
 function request(route, options = {}) {
@@ -50,11 +55,11 @@ async function login(email, password) {
   if (response.status === 429) {
     const wait = Number(response.headers.get('retry-after') || 0);
     const minutes = Math.max(1, Math.ceil(wait / 60));
-    return { ok: false, error: `Zu viele Versuche. Wieder möglich in ${minutes} Minuten.` };
+    return { ok: false, errorKey: 'rate_limited', minutes };
   }
   const html = await response.text();
-  if (AUTH_PAGE.test(html)) return { ok: false, error: 'E-Mail oder Passwort stimmt nicht.' };
-  if (!response.ok) return { ok: false, error: `Die Anmeldung ging schief (${response.status}).` };
+  if (AUTH_PAGE.test(html)) return { ok: false, errorKey: 'bad_credentials' };
+  if (!response.ok) return { ok: false, errorKey: 'http', status: response.status };
   return { ok: true };
 }
 
@@ -108,4 +113,4 @@ async function mutateLog(mutateUrl, csrf, action) {
   return { ok: false, error: data.error || `Aktion ging schief (${response.status}).` };
 }
 
-module.exports = { useProfile, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl };
+module.exports = { useProfile, setLocale, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl };
