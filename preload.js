@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('desk', {
   forget: () => ipcRenderer.invoke('auth:forget'),
   save: (document, mode) => ipcRenderer.invoke('logs:save', { document, mode }),
   openExternal: url => ipcRenderer.invoke('open:external', url),
+  mutate: (mutateUrl, action) => ipcRenderer.invoke('logs:mutate', { mutateUrl, action }),
 });

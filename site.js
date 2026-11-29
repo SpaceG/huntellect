@@ -92,4 +92,20 @@ async function saveDocument(saveUrl, csrf, document, mode) {
   return { ok: false, error: data.error || `Speichern ging schief (${response.status}).` };
 }
 
-module.exports = { useProfile, login, editorConfig, saveDocument, baseUrl: () => profile.baseUrl };
+
+// Einen veroeffentlichten Beitrag zurueckziehen (unpublish) oder loeschen.
+async function mutateLog(mutateUrl, csrf, action) {
+  const response = await net.fetch(absolute(mutateUrl), {
+    session: session.fromPartition(profile.partition),
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ csrf, action }),
+  });
+  let data = {};
+  try { data = await response.json(); } catch { /* kein JSON */ }
+  if (response.status === 200 && data.ok) return { ok: true, document: data.document };
+  if (response.status === 401 || response.status === 403) return { ok: false, reason: 'auth', error: data.error };
+  return { ok: false, error: data.error || `Aktion ging schief (${response.status}).` };
+}
+
+module.exports = { useProfile, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl };

@@ -271,6 +271,12 @@ function setStatus(text, color) {
   elDot.style.background = color || 'var(--muted)';
 }
 
+// Bei einem veroeffentlichten Beitrag heisst der linke Knopf "Als Entwurf
+// speichern" und nimmt ihn zugleich offline; sonst normal "Entwurf speichern".
+function refreshSaveButton() {
+  elSave.textContent = (current && current.status === 'published') ? 'Als Entwurf speichern' : 'Entwurf speichern';
+}
+
 function grow(el) {
   el.style.height = 'auto';
   el.style.height = el.scrollHeight + 'px';
@@ -594,6 +600,7 @@ function openEditor(doc) {
   refreshEyebrow();
   const live = current.status === 'published';
   setStatus(live ? 'Veröffentlicht' : (current.serverId ? 'Gespeichert' : 'Neuer Entwurf'), live ? '#22c55e' : 'var(--muted)');
+  refreshSaveButton();
   editor.hidden = false;
   grow(elTitle); // erst messen, wenn der Editor sichtbar ist, sonst wird die Hoehe null
   elTitle.focus();
@@ -641,6 +648,7 @@ async function save(mode) {
     dirty = false;
     const live = current.status === 'published';
     setStatus(live ? 'Veröffentlicht' : 'Im Konto gespeichert', '#22c55e');
+    refreshSaveButton();
     return;
   }
   if (result.conflict) {
@@ -651,7 +659,34 @@ async function save(mode) {
   setStatus(result.error || 'Speichern ging schief.', '#f87171');
 }
 
-elSave.addEventListener('click', () => save('draft'));
+// Ein veroeffentlichter Beitrag: Aenderungen sichern UND offline nehmen.
+async function saveAsDraft() {
+  if (saving) return;
+  current.title = elTitle.value.trim();
+  current.body = elBody.value;
+  saving = true;
+  setStatus('Wird als Entwurf gespeichert…', 'var(--muted)');
+  const saved = await window.desk.save(current, 'draft');
+  if (!saved.ok) { saving = false; setStatus(saved.error || 'Speichern ging schief.', '#f87171'); return; }
+  current = saved.document;
+  const offline = current.deleteUrl ? await window.desk.mutate(current.deleteUrl, 'unpublish') : { ok: true, document: current };
+  saving = false;
+  if (offline.ok && offline.document) {
+    current = offline.document;
+    documents.set(current.id, current);
+    elBody.value = decodeBlocks(current.body || '');
+    dirty = false;
+    setStatus('Als Entwurf gespeichert', 'var(--muted)');
+    refreshSaveButton();
+    return;
+  }
+  setStatus(offline.error || 'Offline nehmen ging schief.', '#f87171');
+}
+
+elSave.addEventListener('click', () => {
+  if (current && current.status === 'published') saveAsDraft();
+  else save('draft');
+});
 elPublish.addEventListener('click', () => save('publish'));
 
 document.getElementById('ed-back').addEventListener('click', () => {

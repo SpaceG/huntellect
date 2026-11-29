@@ -119,6 +119,23 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+// Zurueckziehen/Loeschen mit einem Wiederholungsversuch bei abgelaufener Sitzung.
+async function mutateLog(mutateUrl, action) {
+  let result = await site.mutateLog(mutateUrl, lastCsrf, action);
+  if (result.reason === 'auth') {
+    const saved = recallLogin();
+    if (saved) {
+      const attempt = await site.login(saved.email, saved.password);
+      if (attempt.ok) {
+        const fresh = await site.editorConfig();
+        if (fresh.ok) { lastCsrf = fresh.config.csrf; lastSaveUrl = fresh.config.saveUrl; }
+        result = await site.mutateLog(mutateUrl, lastCsrf, action);
+      }
+    }
+  }
+  return result;
+}
+
 nativeTheme.themeSource = 'dark';
 
 app.whenReady().then(() => {
@@ -141,6 +158,8 @@ app.whenReady().then(() => {
   ipcMain.handle('logs:save', (event, { document, mode }) => saveDocument(document, mode));
 
   ipcMain.handle('open:external', (event, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+
+  ipcMain.handle('logs:mutate', (event, { mutateUrl, action }) => mutateLog(mutateUrl, action));
 
   ipcMain.handle('auth:forget', () => {
     try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }
