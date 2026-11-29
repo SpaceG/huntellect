@@ -10,7 +10,7 @@ const I18N = {
     blk_heading: '+ Überschrift', blk_list: 'Liste', blk_quote: 'Zitat', blk_divider: 'Trenner', blk_tool: 'Toolkarte', blk_image: 'Bild', blk_link: 'Link',
     stack_costs: 'Stack & Kosten', add_tool: '+ Tool',
     signin_intro: 'Melde dich an deiner Installation an, damit deine Build Logs hier erscheinen.',
-    email: 'E-Mail', password: 'Passwort', email_ph: 'du@beispiel.de', password_ph: 'Dein Passwort', signin_btn: 'Anmelden',
+    email: 'E-Mail', password: 'Passwort', email_ph: 'du@beispiel.de', password_ph: 'Dein Passwort', signin_btn: 'Anmelden', logout: 'Abmelden',
     tpl_fallback: 'Build Log', just_now: 'gerade eben', min_ago: 'vor {n} Min.', hours_ago: 'vor {n} Std.',
     block_one: 'Block', block_many: 'Blöcke', untitled: 'Ohne Titel', status_published: 'Veröffentlicht', status_draft: 'Entwurf',
     keep_writing: 'Weiterschreiben', last_edited: 'Zuletzt bearbeitet {d}', per_month_suffix: '/ Monat',
@@ -45,7 +45,7 @@ const I18N = {
     blk_heading: '+ Heading', blk_list: 'List', blk_quote: 'Quote', blk_divider: 'Divider', blk_tool: 'Tool card', blk_image: 'Image', blk_link: 'Link',
     stack_costs: 'Stack & Costs', add_tool: '+ Tool',
     signin_intro: 'Sign in to your installation to see your build logs here.',
-    email: 'Email', password: 'Password', email_ph: 'you@example.com', password_ph: 'Your password', signin_btn: 'Sign in',
+    email: 'Email', password: 'Password', email_ph: 'you@example.com', password_ph: 'Your password', signin_btn: 'Sign in', logout: 'Sign out',
     tpl_fallback: 'Build Log', just_now: 'just now', min_ago: '{n} min ago', hours_ago: '{n} h ago',
     block_one: 'block', block_many: 'blocks', untitled: 'Untitled', status_published: 'Published', status_draft: 'Draft',
     keep_writing: 'Keep writing', last_edited: 'Last edited {d}', per_month_suffix: '/ month',
@@ -794,15 +794,39 @@ document.getElementById('ed-back').addEventListener('click', () => {
 const signin = document.getElementById('signin');
 const signinError = document.getElementById('signin-error');
 
+// Zeigt in der Seitenleiste, mit welchem Konto man angemeldet ist.
+function showWhoami(email) {
+  const who = document.getElementById('whoami');
+  if (!email) { who.hidden = true; return; }
+  document.getElementById('whoami-email').textContent = email;
+  document.getElementById('whoami-avatar').textContent = (email.trim()[0] || '•').toUpperCase();
+  who.hidden = false;
+}
+
+// Augen-Knopf: Passwort anzeigen oder verbergen — immer genau ein Symbol.
+const EYE_OPEN = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_OFF = '<path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-3 3.9M6.1 6.1A18 18 0 0 0 2 12s3.5 7 10 7a10.9 10.9 0 0 0 3.6-.6"/>';
+document.getElementById('password-eye').addEventListener('click', () => {
+  const input = document.getElementById('password');
+  const reveal = input.type === 'password';
+  input.type = reveal ? 'text' : 'password';
+  document.getElementById('eye-icon').innerHTML = reveal ? EYE_OFF : EYE_OPEN;
+  input.focus();
+});
+
 async function load() {
   const answer = await window.desk.loadLogs();
   if (answer.ok) {
     signin.hidden = true;
+    document.getElementById('logout').hidden = false;
+    showWhoami(answer.email || '');
     show(answer.config, answer.baseUrl);
     return;
   }
   if (answer.reason === 'auth') {
     signin.hidden = false;
+    document.getElementById('logout').hidden = true;
+    document.getElementById('whoami').hidden = true;
     if (answer.errorKey) signinError.textContent = loginError(answer);
     document.getElementById('email').focus();
     return;
@@ -822,6 +846,20 @@ document.getElementById('signin-form').addEventListener('submit', async event =>
   load();
 });
 
+// Abmelden: Passwort und Sitzung loeschen, zurueck zur Anmeldung.
+document.getElementById('logout').addEventListener('click', async event => {
+  event.preventDefault();
+  await window.desk.logout();
+  editor.hidden = true;
+  document.getElementById('logout').hidden = true;
+  document.getElementById('whoami').hidden = true;
+  document.getElementById('email').value = '';
+  document.getElementById('password').value = '';
+  signinError.textContent = '';
+  signin.hidden = false;
+  document.getElementById('email').focus();
+});
+
 // Klicks: Build Log oeffnen, neuen anlegen, tote Links abfangen.
 document.addEventListener('click', event => {
   const opener = event.target.closest('[data-open]');
@@ -838,6 +876,17 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href="#"]');
   if (link) event.preventDefault();
 });
+
+// Private Bilder (Entwuerfe) scheitern beim direkten Laden wegen der Cookie-Regel.
+// Wenn ein Bild von der Seite nicht laedt, holen wir es ueber die Anmeldung nach.
+document.addEventListener('error', async event => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.authTried) return;
+  if (!origin || !img.src.startsWith(origin + '/')) return;
+  img.dataset.authTried = '1';
+  const data = await window.desk.authImage(img.src);
+  if (data) img.src = data;
+}, true);
 
 // --- Sprachregler + Start ----------------------------------------------------
 

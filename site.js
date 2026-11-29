@@ -113,4 +113,4 @@ async function mutateLog(mutateUrl, csrf, action) {
   return { ok: false, error: data.error || `Aktion ging schief (${response.status}).` };
 }
 
-module.exports = { useProfile, setLocale, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl };
+module.exports = { useProfile, setLocale, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl, partition: () => profile.partition };

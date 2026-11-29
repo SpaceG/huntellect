@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, nativeImage, shell, ipcMain, nativeTheme, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, nativeImage, shell, session, net, ipcMain, nativeTheme, safeStorage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const site = require('./site');
@@ -24,13 +24,17 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      partition: PARTITION,
+      partition: site.partition(), // dasselbe Fach wie die Anmeldung, sonst fehlt den Bildern der Zugang
       contextIsolation: true,
       nodeIntegration: false,
     },
   });
   window.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  window.once('ready-to-show', () => window.show());
+  window.once('ready-to-show', () => {
+    window.show();
+    window.focus();
+    app.focus({ steal: true }); // Fenster zuverlaessig in den Vordergrund holen
+  });
 }
 
 // Das Passwort liegt verschluesselt im Schluesselbund des Macs, nie im Klartext
@@ -62,7 +66,8 @@ async function loadLogs() {
   if (!answer.ok) return answer;
   lastCsrf = answer.config.csrf;
   lastSaveUrl = answer.config.saveUrl;
-  return { ok: true, config: answer.config, baseUrl: site.baseUrl() };
+  const who = recallLogin();
+  return { ok: true, config: answer.config, baseUrl: site.baseUrl(), email: who ? who.email : '' };
 }
 
 // Speichern mit einem Wiederholungsversuch, falls die Sitzung abgelaufen ist.
@@ -145,6 +150,7 @@ app.whenReady().then(() => {
     app.dock.setIcon(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')));
   }
   secretPath = path.join(app.getPath('userData'), 'local-login.bin');
+  site.useProfile('live'); // die App ist fuer die Nutzer von huntellect.cc
 
   ipcMain.handle('logs:load', () => loadLogs());
 
@@ -163,8 +169,32 @@ app.whenReady().then(() => {
 
   ipcMain.handle('app:locale', (event, lang) => { site.setLocale(lang); });
 
+  // Private Bilder (Entwuerfe) ueber die angemeldete Sitzung holen und als
+  // data:-URL zurueckgeben — ein direkter <img>-Zugriff traegt den Login-Keks
+  // nicht mit (SameSite), darum scheitert er sonst.
+  ipcMain.handle('image:fetch', async (event, url) => {
+    try {
+      const response = await net.fetch(url, { session: session.fromPartition(site.partition()) });
+      if (!response.ok) return null;
+      const type = response.headers.get('content-type') || 'image/webp';
+      const buffer = Buffer.from(await response.arrayBuffer());
+      return `data:${type};base64,${buffer.toString('base64')}`;
+    } catch {
+      return null;
+    }
+  });
+
   ipcMain.handle('auth:forget', () => {
     try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }
+    return { ok: true };
+  });
+
+  // Abmelden: gespeichertes Passwort UND die Sitzung (Keks) loeschen.
+  ipcMain.handle('auth:logout', async () => {
+    try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }
+    for (const part of ['persist:hl-local', 'persist:hl-live']) {
+      try { await session.fromPartition(part).clearStorageData({ storages: ['cookies'] }); } catch { /* egal */ }
+    }
     return { ok: true };
   });
 
