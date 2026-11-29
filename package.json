@@ -1,0 +1,49 @@
+{
+  "name": "huntellect-desk",
+  "version": "0.1.0",
+  "description": "Build Logs und Tools von huntellect.cc auf dem Mac schreiben",
+  "license": "MIT",
+  "private": false,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^32.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "productName": "huntellect",
+  "build": {
+    "appId": "cc.huntellect.desk",
+    "productName": "huntellect",
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "site.js",
+      "renderer/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    }
+  }
+}
