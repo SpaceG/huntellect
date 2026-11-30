@@ -36,7 +36,9 @@
       </div>
     </div>
   </aside>
-  <main style="flex:1;min-width:0;overflow:auto;padding:34px 40px">
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="height:34px;flex:none;-webkit-app-region:drag"></div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 40px 34px">
     <div id="view-logs">
     <div id="continue"></div>
     <div style="display:flex;align-items:flex-end;justify-content:space-between;margin:34px 0 14px">
@@ -49,6 +51,7 @@
     <div id="view-tools" hidden></div>
     <div id="view-stack" hidden></div>
     <div id="view-submit" hidden></div>
+    </div>
   </main>
 
   <div id="editor" hidden style="position:absolute;inset:0;flex-direction:column;background:var(--bg)">
