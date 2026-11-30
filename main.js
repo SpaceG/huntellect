@@ -54,6 +54,20 @@ function recallLogin() {
   }
 }
 
+// Ein Bild ueber die angemeldete Sitzung holen und als data:-URL zurueckgeben
+// (ein direkter <img>-Zugriff traegt den Login-Keks nicht mit, SameSite).
+async function imageDataUrl(url) {
+  try {
+    const response = await net.fetch(url, { session: session.fromPartition(site.partition()) });
+    if (!response.ok) return '';
+    const type = response.headers.get('content-type') || 'image/webp';
+    const buffer = Buffer.from(await response.arrayBuffer());
+    return `data:${type};base64,${buffer.toString('base64')}`;
+  } catch {
+    return '';
+  }
+}
+
 async function loadLogs() {
   let answer = await site.editorConfig();
   if (!answer.ok && answer.reason === 'auth') {
@@ -67,7 +81,8 @@ async function loadLogs() {
   lastCsrf = answer.config.csrf;
   lastSaveUrl = answer.config.saveUrl;
   const who = recallLogin();
-  const avatar = await site.profileAvatar();
+  const avatarUrl = await site.profileAvatar();
+  const avatar = avatarUrl ? await imageDataUrl(avatarUrl) : '';
   return { ok: true, config: answer.config, baseUrl: site.baseUrl(), email: who ? who.email : '', avatar };
 }
 
@@ -173,17 +188,7 @@ app.whenReady().then(() => {
   // Private Bilder (Entwuerfe) ueber die angemeldete Sitzung holen und als
   // data:-URL zurueckgeben — ein direkter <img>-Zugriff traegt den Login-Keks
   // nicht mit (SameSite), darum scheitert er sonst.
-  ipcMain.handle('image:fetch', async (event, url) => {
-    try {
-      const response = await net.fetch(url, { session: session.fromPartition(site.partition()) });
-      if (!response.ok) return null;
-      const type = response.headers.get('content-type') || 'image/webp';
-      const buffer = Buffer.from(await response.arrayBuffer());
-      return `data:${type};base64,${buffer.toString('base64')}`;
-    } catch {
-      return null;
-    }
-  });
+  ipcMain.handle('image:fetch', async (event, url) => (await imageDataUrl(url)) || null);
 
   ipcMain.handle('auth:forget', () => {
     try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }

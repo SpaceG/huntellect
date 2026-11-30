@@ -827,11 +827,13 @@ function showWhoami(email, avatar) {
   if (!email) { who.hidden = true; return; }
   document.getElementById('whoami-email').textContent = email;
   const av = document.getElementById('whoami-avatar');
-  av.textContent = (email.trim()[0] || '•').toUpperCase(); // Buchstabe, bis das Bild da ist
+  // avatar ist bereits eine fertige data:-URL (im Hauptprozess geholt), darum
+  // direkt setzen — kein Buchstaben-Platzhalter, der zuerst aufblitzt.
   if (avatar) {
-    window.desk.authImage(avatar).then(data => {
-      if (data) av.innerHTML = `<img src="${data}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
-    });
+    av.textContent = '';
+    av.innerHTML = `<img src="${avatar}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+  } else {
+    av.textContent = (email.trim()[0] || '•').toUpperCase();
   }
   who.hidden = false;
 }
