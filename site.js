@@ -14,6 +14,9 @@ const CONFIG = /<script id="app-bl-config" type="application\/json">\s*([\s\S]*?
 // wo ein Beitrag stehen sollte, ist die Sitzung weg. Verlaesslicher als das
 // Weiterleitungs-Flag, das Electron anders als ein Browser setzt.
 const AUTH_PAGE = /id="account-password"/;
+// Das Profilbild steht nicht im Editor-Config, aber im Kontomenue der Navbar
+// jeder angemeldeten Seite.
+const NAV_AVATAR = /app-account-menu"(?:(?!app-avatar)[\s\S]){0,400}?<span class="app-avatar app-avatar-small">\s*<img src="([^"]+)"/;
 
 let profile = PROFILES.local;
 let locale = 'de'; // de | en — bestimmt die Sprache der Inhalte von der Seite
@@ -80,6 +83,25 @@ function absolute(pathOrUrl) {
   return /^https?:/.test(pathOrUrl) ? pathOrUrl : new URL(pathOrUrl, profile.baseUrl).href;
 }
 
+// Das Profilbild aus dem Kontomenue einer angemeldeten Seite auslesen — der
+// Editor-Config liefert es nicht. Leerer String, wenn keins hinterlegt ist.
+const SETTINGS_AVATAR = /app-settings-avatar[^"]*"\s*>\s*<img src="([^"]+)"/;
+
+// Das Profilbild steht nicht im Editor-Config, aber im Kontomenue der Navbar
+// (und im Profilbereich) der Einstellungsseite — die ist angemeldet, nutzer-
+// spezifisch und nicht anonym gecacht. Leerer String, wenn keins hinterlegt ist.
+async function profileAvatar() {
+  try {
+    const response = await request('/settings');
+    if (!response.ok) return '';
+    const html = await response.text();
+    const match = NAV_AVATAR.exec(html) || SETTINGS_AVATAR.exec(html);
+    return match ? absolute(match[1]) : '';
+  } catch {
+    return '';
+  }
+}
+
 // Speichert ein Dokument ueber die JSON-Schnittstelle. revision aus der letzten
 // Antwort muss mitgeschickt werden, sonst meldet der Server einen Konflikt (409).
 async function saveDocument(saveUrl, csrf, document, mode) {
@@ -113,4 +135,4 @@ async function mutateLog(mutateUrl, csrf, action) {
   return { ok: false, error: data.error || `Aktion ging schief (${response.status}).` };
 }
 
-module.exports = { useProfile, setLocale, login, editorConfig, saveDocument, mutateLog, baseUrl: () => profile.baseUrl, partition: () => profile.partition };
+module.exports = { useProfile, setLocale, login, editorConfig, profileAvatar, saveDocument, mutateLog, baseUrl: () => profile.baseUrl, partition: () => profile.partition };

@@ -67,7 +67,8 @@ async function loadLogs() {
   lastCsrf = answer.config.csrf;
   lastSaveUrl = answer.config.saveUrl;
   const who = recallLogin();
-  return { ok: true, config: answer.config, baseUrl: site.baseUrl(), email: who ? who.email : '' };
+  const avatar = await site.profileAvatar();
+  return { ok: true, config: answer.config, baseUrl: site.baseUrl(), email: who ? who.email : '', avatar };
 }
 
 // Speichern mit einem Wiederholungsversuch, falls die Sitzung abgelaufen ist.

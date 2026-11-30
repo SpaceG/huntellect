@@ -130,6 +130,29 @@ const asset = value => {
   return /^(data:|https?:\/\/)/.test(value) ? value : origin + value;
 };
 
+// Private Bilder (Entwuerfe) liegen hinter der Anmeldung: ein direkter <img>-src
+// auf die Seite scheitert (SameSite-Keks) und blitzt kaputt auf. Solche Bilder
+// darum gar nicht erst direkt setzen, sondern mit Platzhalter zeichnen und ueber
+// die angemeldete Sitzung nachholen (image:fetch).
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+const needsAuth = url => !!origin && typeof url === 'string' && url.startsWith(origin + '/');
+
+// Das src-Attribut fuer ein Bild von der Seite: privat -> Platzhalter +
+// data-auth-src (wird nachgeholt), oeffentlich oder data: -> direkt.
+const imgSrc = url => needsAuth(url)
+  ? `src="${BLANK}" data-auth-src="${escape(url)}"`
+  : `src="${escape(url)}"`;
+
+// Die mit Platzhalter gezeichneten privaten Bilder ueber die Sitzung nachholen.
+function hydrateAuthImages(root) {
+  (root || document).querySelectorAll('img[data-auth-src]').forEach(img => {
+    const url = img.dataset.authSrc;
+    delete img.dataset.authSrc;
+    window.desk.authImage(url).then(data => { if (data) img.src = data; });
+  });
+}
+
 const templateName = key => templateNames.get(key) || t('tpl_fallback');
 
 function formatDate(iso) {
@@ -189,7 +212,7 @@ function renderContinue(log) {
   target.innerHTML = `
     <p class="eb" style="margin-bottom:10px">${escape(t('keep_writing'))}</p>
     <section style="display:grid;grid-template-columns:${cover ? '1.15fr 1fr' : '1fr'};gap:0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--card-line)">
-      ${cover ? `<img src="${escape(cover)}" alt="${escape(t('cover_alt'))}" style="width:100%;height:290px;object-fit:cover">` : ''}
+      ${cover ? `<img ${imgSrc(cover)} alt="${escape(t('cover_alt'))}" style="width:100%;height:290px;object-fit:cover">` : ''}
       <div style="padding:32px 34px;display:flex;flex-direction:column;min-height:290px;box-sizing:border-box">
         <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--chip-line);border-radius:999px;padding:4px 10px;font-size:11px;color:var(--side)"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b"></span>${escape(t('status_draft'))} · ${escape(templateName(log.template))}</span>
         <h1 style="margin:18px 0 0;font-family:'PT Serif',serif;font-weight:400;font-size:38px;line-height:1.1;letter-spacing:-.02em">${escape(log.title || t('untitled'))}</h1>
@@ -197,16 +220,18 @@ function renderContinue(log) {
         <button type="button" data-open="${escape(log.id)}" style="margin-top:auto;align-self:flex-start;font-size:14px;padding:0 0 6px;border:0;border-bottom:1px solid var(--link-line);background:transparent;color:var(--text);font-family:inherit;cursor:pointer">${escape(t('keep_writing'))} &nbsp;→</button>
       </div>
     </section>`;
+  hydrateAuthImages(target);
 }
 
 function renderRows(logs) {
-  document.getElementById('logs').innerHTML = logs.map(log => {
+  const host = document.getElementById('logs');
+  host.innerHTML = logs.map(log => {
     const published = log.status === 'published';
     const cover = asset(log.cover);
     return `
     <button type="button" class="row" data-open="${escape(log.id)}" style="text-align:left;font-family:inherit;color:inherit;display:grid;grid-template-columns:88px minmax(0,1fr) 130px 120px 100px;gap:20px;align-items:center;padding:12px 10px;border:0;border-bottom:1px solid var(--card-line);background:transparent;cursor:pointer;width:100%">
       ${cover
-        ? `<img src="${escape(cover)}" alt="" style="width:88px;height:52px;object-fit:cover;border-radius:7px">`
+        ? `<img ${imgSrc(cover)} alt="" style="width:88px;height:52px;object-fit:cover;border-radius:7px">`
         : '<span style="width:88px;height:52px;border-radius:7px;background:var(--card);border:1px solid var(--card-line)"></span>'}
       <div style="min-width:0">
         <div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escape(log.title || t('untitled'))}</div>
@@ -217,6 +242,7 @@ function renderRows(logs) {
       <span style="font-size:12px;color:var(--muted);text-align:right">${escape(formatDate(log.updatedAt))}</span>
     </button>`;
   }).join('');
+  hydrateAuthImages(host);
 }
 
 function show(config, baseUrl) {
@@ -624,7 +650,7 @@ function renderCover() {
   if (src) {
     elCover.innerHTML = `
       <div style="position:relative;height:190px;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--card-line)">
-        <img src="${escape(src)}" alt="${escape(t('cover_alt'))}" style="width:100%;height:100%;object-fit:cover">
+        <img ${imgSrc(src)} alt="${escape(t('cover_alt'))}" style="width:100%;height:100%;object-fit:cover">
         <div style="position:absolute;right:12px;bottom:12px;display:flex;gap:8px">
           <button type="button" data-cover="change" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#18181b;font:inherit;font-size:12px;cursor:pointer">${escape(t('cover_change'))}</button>
           <button type="button" data-cover="remove" style="height:32px;padding:0 14px;border:0;border-radius:999px;background:rgba(24,24,27,.72);color:#fff;font:inherit;font-size:12px;cursor:pointer">${escape(t('cover_remove'))}</button>
@@ -634,6 +660,7 @@ function renderCover() {
     elCover.innerHTML = `
       <button type="button" data-cover="add" style="width:100%;height:120px;border:1px dashed var(--chip-line);border-radius:14px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">${escape(t('cover_add'))}</button>`;
   }
+  hydrateAuthImages(elCover);
 }
 
 // Bild verkleinern und als WebP einbetten, wie es die Website selbst macht.
@@ -795,11 +822,17 @@ const signin = document.getElementById('signin');
 const signinError = document.getElementById('signin-error');
 
 // Zeigt in der Seitenleiste, mit welchem Konto man angemeldet ist.
-function showWhoami(email) {
+function showWhoami(email, avatar) {
   const who = document.getElementById('whoami');
   if (!email) { who.hidden = true; return; }
   document.getElementById('whoami-email').textContent = email;
-  document.getElementById('whoami-avatar').textContent = (email.trim()[0] || '•').toUpperCase();
+  const av = document.getElementById('whoami-avatar');
+  av.textContent = (email.trim()[0] || '•').toUpperCase(); // Buchstabe, bis das Bild da ist
+  if (avatar) {
+    window.desk.authImage(avatar).then(data => {
+      if (data) av.innerHTML = `<img src="${data}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+    });
+  }
   who.hidden = false;
 }
 
@@ -819,7 +852,7 @@ async function load() {
   if (answer.ok) {
     signin.hidden = true;
     document.getElementById('logout').hidden = false;
-    showWhoami(answer.email || '');
+    showWhoami(answer.email || '', answer.avatar || '');
     show(answer.config, answer.baseUrl);
     return;
   }
