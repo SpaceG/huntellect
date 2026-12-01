@@ -6,7 +6,8 @@
   "private": false,
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --mac --dir --universal && codesign --force --deep --sign - dist/mac-universal/huntellect.app && electron-builder --mac dmg --prepackaged dist/mac-universal/huntellect.app"
   },
   "devDependencies": {
     "electron": "^32.3.3",
