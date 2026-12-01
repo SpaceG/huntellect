@@ -822,10 +822,10 @@ const signin = document.getElementById('signin');
 const signinError = document.getElementById('signin-error');
 
 // Zeigt in der Seitenleiste, mit welchem Konto man angemeldet ist.
-function showWhoami(email, avatar) {
+function showWhoami(name, avatar) {
   const who = document.getElementById('whoami');
-  if (!email) { who.hidden = true; return; }
-  document.getElementById('whoami-email').textContent = email;
+  if (!name && !avatar) { who.hidden = true; return; }
+  document.getElementById('whoami-email').textContent = name;
   const av = document.getElementById('whoami-avatar');
   // avatar ist bereits eine fertige data:-URL (im Hauptprozess geholt), darum
   // direkt setzen — kein Buchstaben-Platzhalter, der zuerst aufblitzt.
@@ -833,7 +833,7 @@ function showWhoami(email, avatar) {
     av.textContent = '';
     av.innerHTML = `<img src="${avatar}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
   } else {
-    av.textContent = (email.trim()[0] || '•').toUpperCase();
+    av.textContent = (name.trim()[0] || '•').toUpperCase();
   }
   who.hidden = false;
 }
@@ -854,7 +854,7 @@ async function load() {
   if (answer.ok) {
     signin.hidden = true;
     document.getElementById('logout').hidden = false;
-    showWhoami(answer.email || '', answer.avatar || '');
+    showWhoami(answer.name || '', answer.avatar || '');
     show(answer.config, answer.baseUrl);
     return;
   }

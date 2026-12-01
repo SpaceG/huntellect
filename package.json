@@ -1,6 +1,6 @@
 {
   "name": "huntellect-desk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Build Logs und Tools von huntellect.cc auf dem Mac schreiben",
   "license": "MIT",
   "private": false,
@@ -24,13 +24,13 @@
         {
           "target": "dmg",
           "arch": [
-            "x64"
+            "universal"
           ]
         },
         {
           "target": "zip",
           "arch": [
-            "x64"
+            "universal"
           ]
         }
       ]

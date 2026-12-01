@@ -1,12 +1,9 @@
-const { app, BrowserWindow, Menu, nativeImage, shell, session, net, ipcMain, nativeTheme, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, nativeImage, shell, session, net, ipcMain, nativeTheme } = require('electron');
 const path = require('node:path');
-const fs = require('node:fs');
 const site = require('./site');
 
 app.setName('huntellect'); // Name im Menue und im Dock
 
-const PARTITION = 'persist:hl-local';
-let secretPath = null;
 let lastCsrf = null;
 let lastSaveUrl = null;
 
@@ -37,22 +34,8 @@ function createWindow() {
   });
 }
 
-// Das Passwort liegt verschluesselt im Schluesselbund des Macs, nie im Klartext
-// und nie im Projektordner.
-function rememberLogin(email, password) {
-  if (!safeStorage.isEncryptionAvailable()) return;
-  const secret = safeStorage.encryptString(JSON.stringify({ email, password }));
-  fs.writeFileSync(secretPath, secret, { mode: 0o600 });
-}
-
-function recallLogin() {
-  try {
-    if (!safeStorage.isEncryptionAvailable() || !fs.existsSync(secretPath)) return null;
-    return JSON.parse(safeStorage.decryptString(fs.readFileSync(secretPath)));
-  } catch {
-    return null;
-  }
-}
+// Kein Passwort wird gespeichert: die App fasst den Schluesselbund nicht an.
+// Angemeldet bleibt man ueber den Sitzungs-Keks in der persistenten Partition.
 
 // Ein Bild ueber die angemeldete Sitzung holen und als data:-URL zurueckgeben
 // (ein direkter <img>-Zugriff traegt den Login-Keks nicht mit, SameSite).
@@ -69,42 +52,21 @@ async function imageDataUrl(url) {
 }
 
 async function loadLogs() {
-  let answer = await site.editorConfig();
-  if (!answer.ok && answer.reason === 'auth') {
-    const saved = recallLogin();
-    if (!saved) return { ok: false, reason: 'auth' };
-    const attempt = await site.login(saved.email, saved.password);
-    if (!attempt.ok) return { ok: false, reason: 'auth', errorKey: attempt.errorKey, minutes: attempt.minutes, status: attempt.status };
-    answer = await site.editorConfig();
-  }
+  const answer = await site.editorConfig();
   if (!answer.ok) return answer;
   lastCsrf = answer.config.csrf;
   lastSaveUrl = answer.config.saveUrl;
-  const who = recallLogin();
-  const avatarUrl = await site.profileAvatar();
-  const avatar = avatarUrl ? await imageDataUrl(avatarUrl) : '';
-  return { ok: true, config: answer.config, baseUrl: site.baseUrl(), email: who ? who.email : '', avatar };
+  const card = await site.profileCard();
+  const avatar = card.avatar ? await imageDataUrl(card.avatar) : '';
+  return { ok: true, config: answer.config, baseUrl: site.baseUrl(), name: card.name, avatar };
 }
 
-// Speichern mit einem Wiederholungsversuch, falls die Sitzung abgelaufen ist.
+// Ist die Sitzung abgelaufen, meldet der Server 'auth' und die Oberflaeche
+// bittet um eine neue Anmeldung — automatisch geht das nicht mehr, weil kein
+// Passwort gespeichert wird.
 async function saveDocument(document, mode) {
   if (!lastSaveUrl) return { ok: false, error: 'Noch keine Verbindung zur Seite.' };
-  let result = await site.saveDocument(lastSaveUrl, lastCsrf, document, mode);
-  if (result.reason === 'auth') {
-    const saved = recallLogin();
-    if (saved) {
-      const attempt = await site.login(saved.email, saved.password);
-      if (attempt.ok) {
-        const fresh = await site.editorConfig();
-        if (fresh.ok) {
-          lastCsrf = fresh.config.csrf;
-          lastSaveUrl = fresh.config.saveUrl;
-          result = await site.saveDocument(lastSaveUrl, lastCsrf, document, mode);
-        }
-      }
-    }
-  }
-  return result;
+  return site.saveDocument(lastSaveUrl, lastCsrf, document, mode);
 }
 
 // Anwendungsmenue, damit oben links "huntellect" steht statt "Electron".
@@ -140,21 +102,9 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-// Zurueckziehen/Loeschen mit einem Wiederholungsversuch bei abgelaufener Sitzung.
+// Zurueckziehen/Loeschen.
 async function mutateLog(mutateUrl, action) {
-  let result = await site.mutateLog(mutateUrl, lastCsrf, action);
-  if (result.reason === 'auth') {
-    const saved = recallLogin();
-    if (saved) {
-      const attempt = await site.login(saved.email, saved.password);
-      if (attempt.ok) {
-        const fresh = await site.editorConfig();
-        if (fresh.ok) { lastCsrf = fresh.config.csrf; lastSaveUrl = fresh.config.saveUrl; }
-        result = await site.mutateLog(mutateUrl, lastCsrf, action);
-      }
-    }
-  }
-  return result;
+  return site.mutateLog(mutateUrl, lastCsrf, action);
 }
 
 nativeTheme.themeSource = 'dark';
@@ -165,16 +115,13 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin' && app.dock) {
     app.dock.setIcon(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')));
   }
-  secretPath = path.join(app.getPath('userData'), 'local-login.bin');
   site.useProfile('live'); // die App ist fuer die Nutzer von huntellect.cc
 
   ipcMain.handle('logs:load', () => loadLogs());
 
   ipcMain.handle('auth:login', async (event, { email, password }) => {
     const attempt = await site.login(email, password);
-    if (!attempt.ok) return attempt;
-    rememberLogin(email, password);
-    return { ok: true };
+    return attempt.ok ? { ok: true } : attempt;
   });
 
   ipcMain.handle('logs:save', (event, { document, mode }) => saveDocument(document, mode));
@@ -190,14 +137,10 @@ app.whenReady().then(() => {
   // nicht mit (SameSite), darum scheitert er sonst.
   ipcMain.handle('image:fetch', async (event, url) => (await imageDataUrl(url)) || null);
 
-  ipcMain.handle('auth:forget', () => {
-    try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }
-    return { ok: true };
-  });
+  ipcMain.handle('auth:forget', () => ({ ok: true })); // es wird nichts gespeichert
 
-  // Abmelden: gespeichertes Passwort UND die Sitzung (Keks) loeschen.
+  // Abmelden: die Sitzung (Keks) loeschen.
   ipcMain.handle('auth:logout', async () => {
-    try { fs.unlinkSync(secretPath); } catch { /* war schon weg */ }
     for (const part of ['persist:hl-local', 'persist:hl-live']) {
       try { await session.fromPartition(part).clearStorageData({ storages: ['cookies'] }); } catch { /* egal */ }
     }

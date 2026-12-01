@@ -90,15 +90,25 @@ const SETTINGS_AVATAR = /app-settings-avatar[^"]*"\s*>\s*<img src="([^"]+)"/;
 // Das Profilbild steht nicht im Editor-Config, aber im Kontomenue der Navbar
 // (und im Profilbereich) der Einstellungsseite — die ist angemeldet, nutzer-
 // spezifisch und nicht anonym gecacht. Leerer String, wenn keins hinterlegt ist.
-async function profileAvatar() {
+const NAV_NAME = /app-account-dropdown"(?:(?!<strong>)[\s\S]){0,200}?<strong>([^<]+)<\/strong>/;
+
+const unescapeHtml = value => String(value)
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+
+async function profileCard() {
   try {
     const response = await request('/settings');
-    if (!response.ok) return '';
+    if (!response.ok) return { avatar: '', name: '' };
     const html = await response.text();
-    const match = NAV_AVATAR.exec(html) || SETTINGS_AVATAR.exec(html);
-    return match ? absolute(match[1]) : '';
+    const image = NAV_AVATAR.exec(html) || SETTINGS_AVATAR.exec(html);
+    const name = NAV_NAME.exec(html);
+    return {
+      avatar: image ? absolute(image[1]) : '',
+      name: name ? unescapeHtml(name[1]).trim() : '',
+    };
   } catch {
-    return '';
+    return { avatar: '', name: '' };
   }
 }
 
@@ -135,4 +145,4 @@ async function mutateLog(mutateUrl, csrf, action) {
   return { ok: false, error: data.error || `Aktion ging schief (${response.status}).` };
 }
 
-module.exports = { useProfile, setLocale, login, editorConfig, profileAvatar, saveDocument, mutateLog, baseUrl: () => profile.baseUrl, partition: () => profile.partition };
+module.exports = { useProfile, setLocale, login, editorConfig, profileCard, saveDocument, mutateLog, baseUrl: () => profile.baseUrl, partition: () => profile.partition };
